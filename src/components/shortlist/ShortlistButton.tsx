@@ -1,12 +1,11 @@
+import type { MouseEvent } from "react";
 import { useAppDispatch, useAppSelector } from "../../hooks";
-
 import {
   addPlayerToShortlist,
   addTeamToShortlist,
   removePlayerFromShortlist,
   removeTeamFromShortlist,
 } from "../../features/shortlist/shortlistSlice";
-
 import type { Team } from "../../types/team";
 import type { Player } from "../../types/player";
 
@@ -20,55 +19,41 @@ type Props =
       item: Player;
     };
 
-export default function ShortlistButton({
-  type,
-  item,
-}: Props) {
+export default function ShortlistButton({ type, item }: Props) {
   const dispatch = useAppDispatch();
 
-  const shortlisted = useAppSelector(
-    (state) =>
-      type === "team"
-        ? state.shortlist.teams.some(
-            (team) =>
-              team.id === item.id,
-          )
-        : state.shortlist.players.some(
-            (player) =>
-              player.id === item.id,
-          ),
+  const shortlisted = useAppSelector((state) =>
+    type === "team"
+      ? state.shortlist.teams.some((team) => team && team.id === item.id)
+      : state.shortlist.players.some(
+          (player) => player && player.id === item.id,
+        ),
   );
 
-  const handleClick = () => {
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+
     if (type === "team") {
       if (shortlisted) {
-        dispatch(
-          removeTeamFromShortlist(
-            item.id,
-          ),
-        );
+        dispatch(removeTeamFromShortlist(item.id));
       } else {
-        dispatch(
-          addTeamToShortlist(item),
-        );
+        dispatch(addTeamToShortlist(item));
       }
     } else {
       if (shortlisted) {
-        dispatch(
-          removePlayerFromShortlist(
-            item.id,
-          ),
-        );
+        dispatch(removePlayerFromShortlist(item.id));
       } else {
-        dispatch(
-          addPlayerToShortlist(item),
-        );
+        dispatch(addPlayerToShortlist(item));
       }
     }
   };
 
   return (
     <button
+      type="button"
+      aria-pressed={shortlisted}
+      aria-label={`${shortlisted ? "Remove" : "Add"} ${item.name} ${type} ${shortlisted ? "from" : "to"} shortlist`}
       onClick={handleClick}
       className={`
         mt-4
@@ -78,6 +63,10 @@ export default function ShortlistButton({
         py-2
         font-medium
         transition
+        focus-visible:outline
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+        focus-visible:outline-green-400
 
         ${
           shortlisted
@@ -86,9 +75,7 @@ export default function ShortlistButton({
         }
       `}
     >
-      {shortlisted
-        ? "Remove from Shortlist"
-        : "Add to Shortlist"}
+      {shortlisted ? "Remove from Shortlist" : "Add to Shortlist"}
     </button>
   );
 }

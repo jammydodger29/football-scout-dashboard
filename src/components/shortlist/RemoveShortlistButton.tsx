@@ -15,6 +15,8 @@ export default function RemoveShortlistButton({
 
   return (
     <button
+      type="button"
+      aria-label="Remove item from shortlist"
       onClick={() =>
         dispatch(removeFromShortlist(teamId))
       }
@@ -28,6 +30,10 @@ export default function RemoveShortlistButton({
         font-medium
         text-white
         transition
+        focus-visible:outline
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+        focus-visible:outline-green-400
 
         hover:bg-red-400
       "

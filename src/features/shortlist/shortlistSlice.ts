@@ -11,22 +11,31 @@ type ShortlistState = {
 
 const loadInitialState =
   (): ShortlistState => {
-    const stored =
-      localStorage.getItem("shortlist");
+    try {
+      const stored =
+        localStorage.getItem("shortlist");
 
-    if (!stored) {
+      if (!stored) {
+        return {
+          teams: [],
+          players: [],
+        };
+      }
+
+      const parsed = JSON.parse(stored);
+
+      return {
+        teams: (Array.isArray(parsed.teams) ? parsed.teams : []).filter((team) => team != null),
+        players: (Array.isArray(parsed.players) ? parsed.players : []).filter((player) => player != null),
+      };
+    } catch {
+      // If localStorage is corrupted, clear it and return empty state
+      localStorage.removeItem("shortlist");
       return {
         teams: [],
         players: [],
       };
     }
-
-    const parsed = JSON.parse(stored);
-
-    return {
-      teams: parsed.teams ?? [],
-      players: parsed.players ?? [],
-    };
   };
 
 const saveToLocalStorage = (

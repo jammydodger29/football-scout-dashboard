@@ -24,6 +24,10 @@ const COLORS = [
 export default function PositionDistributionChart({
   data,
 }: Props) {
+  const chartSummary = data
+    .map((item) => `${item.name}: ${item.value}`)
+    .join(", ");
+
   return (
     <div
       className="
@@ -33,6 +37,8 @@ export default function PositionDistributionChart({
         bg-zinc-900
         p-6
       "
+      role="img"
+      aria-label={`Squad position distribution chart. ${chartSummary || "No data available."}`}
     >
       <h2 className="mb-6 text-xl font-semibold">
         Squad Position Distribution
@@ -42,6 +48,7 @@ export default function PositionDistributionChart({
         <ResponsiveContainer
           width="100%"
           height="100%"
+          minWidth={0}
         >
           <PieChart>
             <Pie
@@ -67,6 +74,8 @@ export default function PositionDistributionChart({
           </PieChart>
         </ResponsiveContainer>
       </div>
+
+      <p className="sr-only">{chartSummary || "No data available."}</p>
     </div>
   );
 }

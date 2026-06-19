@@ -1,13 +1,8 @@
 import { useParams } from "react-router-dom";
-
 import { useGetTeamByIdQuery } from "../api/footballApi";
-
 import TeamOverviewCard from "../components/analysis/TeamOverviewCard";
-
 import PositionDistributionChart from "../components/analysis/PositionDistributionChart";
-
 import NationalityBreakdownChart from "../components/analysis/NationalityBreakdownChart";
-
 import SquadTable from "../components/analysis/SquadTable";
 
 import {
@@ -19,14 +14,14 @@ import {
 export default function TeamAnalysisPage() {
   const { teamId } = useParams();
 
-  const {
-    data,
-    isLoading,
-    error,
-  } = useGetTeamByIdQuery(Number(teamId));
+  const { data, isLoading, error } = useGetTeamByIdQuery(Number(teamId));
 
   if (isLoading) {
-    return <p>Loading team analysis...</p>;
+    return (
+      <p role="status" aria-live="polite">
+        Loading team analysis...
+      </p>
+    );
   }
 
   if (error || !data) {
@@ -40,6 +35,7 @@ export default function TeamAnalysisPage() {
           p-4
           text-red-300
         "
+        role="alert"
       >
         Failed to load team analysis.
       </div>
@@ -48,14 +44,13 @@ export default function TeamAnalysisPage() {
 
   const squad = data.squad || [];
 
-  const averageAge =
-    getAverageAge(squad);
+  const averageAge = getAverageAge(squad);
 
-  const positionData =
-    getPositionBreakdown(squad);
+  const positionData = getPositionBreakdown(squad);
 
-  const nationalityData =
-    getNationalityBreakdown(squad);
+  const nationalityData = getNationalityBreakdown(squad);
+
+  const primaryLeagueCode = data.runningCompetitions?.[0]?.code;
 
   return (
     <section>
@@ -77,13 +72,9 @@ export default function TeamAnalysisPage() {
         />
 
         <div>
-          <h1 className="text-4xl font-bold">
-            {data.name}
-          </h1>
+          <h1 className="text-4xl font-bold">{data.name}</h1>
 
-          <p className="mt-2 text-zinc-400">
-            {data.venue}
-          </p>
+          <p className="mt-2 text-zinc-400">{data.venue}</p>
         </div>
       </header>
 
@@ -97,27 +88,16 @@ export default function TeamAnalysisPage() {
           lg:grid-cols-4
         "
       >
-        <TeamOverviewCard
-          title="Average Squad Age"
-          value={averageAge}
-        />
+        <TeamOverviewCard title="Average Squad Age" value={averageAge} />
 
-        <TeamOverviewCard
-          title="Squad Size"
-          value={squad.length}
-        />
+        <TeamOverviewCard title="Squad Size" value={squad.length} />
 
         <TeamOverviewCard
           title="Club Colours"
-          value={data.clubColors}
+          value={data.clubColors ?? "Unknown"}
         />
 
-        <TeamOverviewCard
-          title="Coach"
-          value={
-            data.coach?.name || "Unknown"
-          }
-        />
+        <TeamOverviewCard title="Coach" value={data.coach?.name || "Unknown"} />
       </div>
 
       <div
@@ -129,21 +109,15 @@ export default function TeamAnalysisPage() {
           xl:grid-cols-2
         "
       >
-        <PositionDistributionChart
-          data={positionData}
-        />
+        <PositionDistributionChart data={positionData} />
 
-        <NationalityBreakdownChart
-          data={nationalityData}
-        />
+        <NationalityBreakdownChart data={nationalityData} />
       </div>
 
       <section>
-        <h2 className="mb-4 text-2xl font-bold">
-          Squad Players
-        </h2>
+        <h2 className="mb-4 text-2xl font-bold">Squad Players</h2>
 
-        <SquadTable players={squad} />
+        <SquadTable players={squad} leagueCode={primaryLeagueCode} />
       </section>
     </section>
   );

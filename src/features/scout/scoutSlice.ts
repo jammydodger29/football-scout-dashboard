@@ -1,7 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
-type SortOption = "name-asc" | "name-desc" | "founded-asc" | "founded-desc";
+export type SortOption =
+  | "name-asc"
+  | "name-desc"
+  | "founded-asc"
+  | "founded-desc";
 
 type ScoutMode = "teams" | "players";
 

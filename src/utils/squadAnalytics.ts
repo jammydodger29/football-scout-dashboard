@@ -1,31 +1,11 @@
+import { calculateAge } from "./playerUtils";
+
 type SquadPlayer = {
   id: number;
   name: string;
   position: string | null;
   nationality: string;
   dateOfBirth: string;
-};
-
-const calculateAge = (dateOfBirth: string) => {
-  const today = new Date();
-
-  const birthDate = new Date(dateOfBirth);
-
-  let age =
-    today.getFullYear() - birthDate.getFullYear();
-
-  const monthDifference =
-    today.getMonth() - birthDate.getMonth();
-
-  if (
-    monthDifference < 0 ||
-    (monthDifference === 0 &&
-      today.getDate() < birthDate.getDate())
-  ) {
-    age--;
-  }
-
-  return age;
 };
 
 export const getAverageAge = (

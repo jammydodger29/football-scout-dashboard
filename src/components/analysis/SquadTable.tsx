@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { calculateAge } from "../../utils/playerUtils";
+import { buildPlayerRoute } from "../../utils/playerRoute";
 
 type Player = {
   id: number;
@@ -10,28 +12,13 @@ type Player = {
 
 type Props = {
   players: Player[];
+  leagueCode?: string;
 };
 
-const calculateAge = (dateOfBirth: string) => {
-  const today = new Date();
-
-  const birthDate = new Date(dateOfBirth);
-
-  let age = today.getFullYear() - birthDate.getFullYear();
-
-  const monthDifference = today.getMonth() - birthDate.getMonth();
-
-  if (
-    monthDifference < 0 ||
-    (monthDifference === 0 && today.getDate() < birthDate.getDate())
-  ) {
-    age--;
-  }
-
-  return age;
-};
-
-export default function SquadTable({ players }: Props) {
+export default function SquadTable({
+  players,
+  leagueCode,
+}: Props) {
   return (
     <div
       className="
@@ -66,12 +53,21 @@ export default function SquadTable({ players }: Props) {
             >
               <td className="px-4 py-3">
                 <Link
-                  to={`/players/${player.id}`}
+                  to={buildPlayerRoute({
+                    playerId: player.id,
+                    playerName: player.name,
+                    leagueCode,
+                  })}
                   className="
       text-green-400
+      rounded
       transition
 
       hover:text-green-300
+      focus-visible:outline
+      focus-visible:outline-2
+      focus-visible:outline-offset-2
+      focus-visible:outline-green-400
     "
                 >
                   {player.name}

@@ -1,23 +1,21 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import ScoutFilters from "../components/scout/ScoutFilters";
 import TeamCard from "../components/scout/TeamCard";
 import TeamSkeleton from "../components/scout/TeamSkeleton";
-
-// import { useGetPremierLeagueTeamsQuery } from "../api/footballApi";
 import { getLeagueName } from "../utils/leagueUtils";
 import { useGetTeamsByCompetitionQuery } from "../api/footballApi";
 import ScoutTypeToggle from "../components/scout/ScoutTypeToggle";
-import { playerOrClub } from "../utils/generalutils";
-
+import { playerOrClub } from "../utils/generalUtils";
 import PlayerCard from "../components/scout/PlayerCard";
-
 import { flattenPlayers } from "../utils/playerUtils";
-
 import { useAppSelector } from "../hooks";
-
+import type { Player } from "../types/player";
 import type { Team } from "../types/team";
-
 import PlayerSkeleton from "../components/scout/PlayerSkeleton";
+
+type TeamWithSquad = Team & {
+  squad?: Player[];
+};
 
 export default function ScoutPage() {
   const { search, sort, league, mode } = useAppSelector((state) => state.scout);
@@ -25,13 +23,12 @@ export default function ScoutPage() {
   const { data, isLoading, isFetching, error } =
     useGetTeamsByCompetitionQuery(league);
 
-  const teams = data?.teams ?? [];
+  const teams: TeamWithSquad[] =
+    (data as { teams?: TeamWithSquad[] } | undefined)?.teams ?? [];
 
   const filteredTeams = teams
-    .filter((team: any) =>
-      team.name.toLowerCase().includes(search.toLowerCase()),
-    )
-    .sort((a: any, b: any) => {
+    .filter((team) => team.name.toLowerCase().includes(search.toLowerCase()))
+    .sort((a, b) => {
       switch (sort) {
         case "name-desc":
           return b.name.localeCompare(a.name);
@@ -47,13 +44,13 @@ export default function ScoutPage() {
       }
     });
 
-  const allPlayers = flattenPlayers(teams);
+  const allPlayers = flattenPlayers(teams, league);
 
   const filteredPlayers = allPlayers
-    .filter((player: any) =>
+    .filter((player) =>
       player.name.toLowerCase().includes(search.toLowerCase()),
     )
-    .sort((a: any, b: any) => a.name.localeCompare(b.name));
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   const PLAYERS_PER_PAGE = 12;
 
@@ -61,17 +58,17 @@ export default function ScoutPage() {
 
   const totalPages = Math.ceil(filteredPlayers.length / PLAYERS_PER_PAGE);
 
+  const safeTotalPages = Math.max(totalPages, 1);
+
+  const effectiveCurrentPage = Math.min(currentPage, safeTotalPages);
+
   const paginatedPlayers = filteredPlayers.slice(
-    (currentPage - 1) * PLAYERS_PER_PAGE,
-    currentPage * PLAYERS_PER_PAGE,
+    (effectiveCurrentPage - 1) * PLAYERS_PER_PAGE,
+    effectiveCurrentPage * PLAYERS_PER_PAGE,
   );
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, sort, league, mode]);
-
   return (
-    <section>
+    <section aria-busy={isLoading || isFetching}>
       <header className="flex flex-row items-center justify-between mb-8">
         <div>
           <h2 className="text-3xl font-bold">Scout Search</h2>
@@ -95,6 +92,9 @@ export default function ScoutPage() {
         lg:grid-cols-3
         xl:grid-cols-4
       "
+          role="status"
+          aria-live="polite"
+          aria-label="Loading teams"
         >
           {Array.from({ length: 8 }).map((_, index) => (
             <TeamSkeleton key={index} />
@@ -120,7 +120,7 @@ export default function ScoutPage() {
 
       {!isLoading && !error && (
         <>
-          <p className="mb-4 text-sm text-zinc-500">
+          <p className="mb-4 text-sm text-zinc-500" role="status" aria-live="polite">
             Showing{" "}
             {mode === "teams" ? filteredTeams.length : filteredPlayers.length}{" "}
             {playerOrClub(mode)}{" "}
@@ -137,7 +137,7 @@ export default function ScoutPage() {
         xl:grid-cols-4
       "
             >
-              {filteredTeams.map((team: any) => (
+              {filteredTeams.map((team) => (
                 <TeamCard key={team.id} team={team} />
               ))}
             </div>
@@ -153,7 +153,10 @@ export default function ScoutPage() {
         lg:grid-cols-3
         xl:grid-cols-4
       "
-            >
+            role="status"
+            aria-live="polite"
+            aria-label="Loading players"
+        >
               {Array.from({ length: 8 }).map((_, index) => (
                 <PlayerSkeleton key={index} />
               ))}
@@ -171,20 +174,20 @@ export default function ScoutPage() {
         xl:grid-cols-4
       "
             >
-              {paginatedPlayers.map((player: any) => (
+              {paginatedPlayers.map((player) => (
                 <PlayerCard key={player.id} player={player} />
               ))}
 
               {mode === "players" && totalPages > 1 && (
-  <div className="mt-8 flex items-center justify-center gap-2">
-    <button
-      onClick={() =>
-        setCurrentPage((prev) =>
-          Math.max(prev - 1, 1),
-        )
-      }
-      disabled={currentPage === 1}
-      className="
+                <div className="mt-8 flex items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    aria-label="Go to previous players page"
+                    onClick={() =>
+                      setCurrentPage((prev) => Math.max(prev - 1, 1))
+                    }
+                    disabled={effectiveCurrentPage === 1}
+                    className="
         rounded-lg
         border
         border-zinc-700
@@ -195,23 +198,29 @@ export default function ScoutPage() {
         disabled:cursor-not-allowed
         disabled:opacity-50
         hover:bg-zinc-800
+        focus-visible:outline
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+        focus-visible:outline-green-400
       "
-    >
-      Previous
-    </button>
+                  >
+                    Previous
+                  </button>
 
-    <span className="text-sm text-zinc-400">
-      Page {currentPage} of {totalPages}
-    </span>
+                  <span className="text-sm text-zinc-400" aria-live="polite">
+                    Page {effectiveCurrentPage} of {totalPages}
+                  </span>
 
-    <button
-      onClick={() =>
-        setCurrentPage((prev) =>
-          Math.min(prev + 1, totalPages),
-        )
-      }
-      disabled={currentPage === totalPages}
-      className="
+                  <button
+                    type="button"
+                    aria-label="Go to next players page"
+                    onClick={() =>
+                      setCurrentPage((prev) =>
+                        Math.min(prev + 1, safeTotalPages),
+                      )
+                    }
+                    disabled={effectiveCurrentPage === totalPages}
+                    className="
         rounded-lg
         border
         border-zinc-700
@@ -222,12 +231,16 @@ export default function ScoutPage() {
         disabled:cursor-not-allowed
         disabled:opacity-50
         hover:bg-zinc-800
+        focus-visible:outline
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+        focus-visible:outline-green-400
       "
-    >
-      Next
-    </button>
-  </div>
-)}
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </>

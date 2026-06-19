@@ -5,4 +5,6 @@ export type Player = {
   nationality: string;
   dateOfBirth: string;
   currentTeam?: string;
+  currentTeamId?: number;
+  leagueCode?: string;
 };

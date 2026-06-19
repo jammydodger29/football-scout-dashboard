@@ -20,7 +20,10 @@ export default function TeamCard({ team }: Props) {
         hover:shadow-lg
       "
     >
-      <Link to={`/teams/${team.id}`}>
+      <Link
+        to={`/teams/${team.id}`}
+        className="block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400"
+      >
         <img
           src={team.crest}
           alt={`${team.name} crest`}
@@ -47,10 +50,7 @@ export default function TeamCard({ team }: Props) {
         </div>
       </Link>
 
-<ShortlistButton
-  type="team"
-  item={team}
-/>
+      <ShortlistButton type="team" item={team} />
     </article>
   );
 }

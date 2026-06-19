@@ -18,6 +18,8 @@ export default function ScoutTypeToggle() {
     <div>
       <button
         type="button"
+        aria-label={`Scout mode: ${isPlayers ? "players" : "teams"}. Activate to switch to ${isPlayers ? "teams" : "players"}.`}
+        aria-pressed={isPlayers}
         onClick={() =>
           dispatch(
             setMode(
@@ -25,7 +27,7 @@ export default function ScoutTypeToggle() {
             )
           )
         }
-        className="relative flex h-10 w-52 items-center rounded-full bg-zinc-800 p-1 transition-colors"
+        className="relative flex h-10 w-52 items-center rounded-full bg-zinc-800 p-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400"
       >
         {/* Sliding background */}
         <span

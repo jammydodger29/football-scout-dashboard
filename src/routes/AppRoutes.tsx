@@ -1,12 +1,11 @@
 import { Routes, Route } from "react-router-dom";
-
 import HomePage from "../pages/HomePage";
 import ScoutPage from "../pages/ScoutPage";
 import TeamAnalysisPage from "../pages/TeamAnalysisPage";
 import ShortlistPage from "../pages/ShortlistPage";
 import PlayerPage from "../pages/PlayerPage";
 
-export default function AppRoutes() {
+function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
@@ -21,3 +20,6 @@ export default function AppRoutes() {
     </Routes>
   );
 }
+
+export { AppRoutes };
+export default AppRoutes;
